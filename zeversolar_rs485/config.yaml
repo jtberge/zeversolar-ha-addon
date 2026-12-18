@@ -1,0 +1,62 @@
+name: "Zeversolar RS485 Monitor"
+description: "Local RS485 monitoring for Zeversolar/Eversolar solar inverters over RS485-to-TCP with Home Assistant MQTT Discovery."
+version: "1.0.0"
+slug: "zeversolar_rs485"
+url: "https://github.com/jtberge/zeversolar-ha-addon"
+init: false
+arch:
+  - amd64
+  - aarch64
+  - armv7
+startup: services
+boot: auto
+services:
+  - mqtt:want
+options:
+  eth2ser_host: ""
+  eth2ser_port: 4000
+  socket_timeout: 10
+  poll_interval: 10
+  discovery_interval: 600
+  fail_limit: 3
+  max_inverters: 4
+  max_power_w: 3500
+  max_ac_voltage_v: 300
+  max_dc_voltage_v: 650
+  max_temperature_c: 100
+  frequency_min_hz: 45.0
+  frequency_max_hz: 65.0
+  inverter_manufacturer: "Zeversolar"
+  inverter_model: "TL-3000"
+  mqtt_topic_prefix: "eversolar-monitor"
+  ha_discovery: true
+  mqtt_host: ""
+  mqtt_port: 1883
+  mqtt_user: ""
+  mqtt_password: ""
+  mqtt_tls: false
+  log_level: "info"
+schema:
+  eth2ser_host: str
+  eth2ser_port: port
+  socket_timeout: int(1,60)
+  poll_interval: int(5,3600)
+  discovery_interval: int(30,86400)
+  fail_limit: int(1,20)
+  max_inverters: int(1,16)
+  max_power_w: int(0,100000)
+  max_ac_voltage_v: int(100,1000)
+  max_dc_voltage_v: int(100,1500)
+  max_temperature_c: int(40,200)
+  frequency_min_hz: float(40,60)
+  frequency_max_hz: float(50,75)
+  inverter_manufacturer: str
+  inverter_model: str
+  mqtt_topic_prefix: str
+  ha_discovery: bool
+  mqtt_host: str?
+  mqtt_port: port?
+  mqtt_user: str?
+  mqtt_password: password?
+  mqtt_tls: bool
+  log_level: list(debug|info|warning|error)
