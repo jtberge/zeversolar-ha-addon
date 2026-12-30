@@ -10,6 +10,7 @@ import paho.mqtt.client as mqtt
 
 from .config import MqttConfig
 from .sensors import (
+    DEFAULT_ENABLED_SENSORS,
     SENSORS,
     bridge_status_topic,
     build_sensor_config,
@@ -30,11 +31,13 @@ class MqttPublisher:
         *,
         manufacturer: str,
         model: str,
+        enabled_sensors: tuple[str, ...] = DEFAULT_ENABLED_SENSORS,
         on_reconnect: Callable[[], None] | None = None,
     ) -> None:
         self.cfg = cfg
         self.manufacturer = manufacturer
         self.model = model
+        self._enabled_sensors: set[str] = set(enabled_sensors)
         self._on_reconnect = on_reconnect
         self._connected = False
         self._has_connected_once = False
@@ -93,7 +96,13 @@ class MqttPublisher:
             return
         if not force and serial in self._discovered_serials:
             return
+        published_count = 0
         for spec in SENSORS:
+            topic = discovery_topic(serial, spec.key)
+            if spec.key not in self._enabled_sensors:
+                # Clear any previously retained discovery config for disabled sensors
+                self.publish_raw(topic, "", retain=True, qos=1)
+                continue
             payload = build_sensor_config(
                 spec=spec,
                 serial=serial,
@@ -101,9 +110,10 @@ class MqttPublisher:
                 manufacturer=self.manufacturer,
                 model=self.model,
             )
-            self.publish_raw(discovery_topic(serial, spec.key), payload, retain=True, qos=1)
+            self.publish_raw(topic, payload, retain=True, qos=1)
+            published_count += 1
         self._discovered_serials.add(serial)
-        LOGGER.info("Published HA MQTT discovery for inverter %s (%d sensors)", serial, len(SENSORS))
+        LOGGER.info("Published HA MQTT discovery for inverter %s (%d sensors)", serial, published_count)
 
     def republish_all_discovery(self) -> None:
         for serial in list(self._discovered_serials):
@@ -111,6 +121,6 @@ class MqttPublisher:
 
     def publish_metrics(self, serial: str, data: dict[str, Any]) -> None:
         for spec in SENSORS:
-            if spec.key in data:
+            if spec.key in self._enabled_sensors and spec.key in data:
                 topic = state_topic(self.cfg.topic_prefix, serial, spec.key)
                 self.publish_raw(topic, data[spec.key], retain=(spec.availability == "bridge"))

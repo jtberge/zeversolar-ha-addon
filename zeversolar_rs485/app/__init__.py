@@ -1,3 +1,3 @@
 """Zeversolar/Eversolar RS485 Home Assistant OS Add-on."""
 
-__version__ = "1.0.1"
+__version__ = "1.0.2"

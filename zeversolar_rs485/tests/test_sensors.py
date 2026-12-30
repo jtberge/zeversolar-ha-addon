@@ -1,8 +1,14 @@
-from app.sensors import SENSORS, build_sensor_config, discovery_topic
+from app.sensors import DEFAULT_ENABLED_SENSORS, SENSORS, build_sensor_config, discovery_topic
 
 
 def _by_key(key: str):
     return next(s for s in SENSORS if s.key == key)
+
+
+def test_default_enabled_sensors_excludes_impedance():
+    assert "impedance" not in DEFAULT_ENABLED_SENSORS
+    assert "pac" in DEFAULT_ENABLED_SENSORS
+    assert len(DEFAULT_ENABLED_SENSORS) == len(SENSORS) - 1
 
 
 def test_legacy_unique_id_and_topic_format():

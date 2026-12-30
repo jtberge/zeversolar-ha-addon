@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Added configurable `sensors` list so users can choose which fields to publish to MQTT (default excludes `impedance`, which reports `65535` on the TL-3000).
+- Cleared retained Home Assistant discovery configs for disabled sensors so removed fields disappear cleanly.
+- Simplified the add-on Configuration tab to the commonly used options (advanced options remain supported with sensible defaults).
+
 ## 1.0.1
 
 - Added 500 ms RS485 half-duplex turnaround delay between received bytes and the next outgoing request (`inter_frame_delay_s`).

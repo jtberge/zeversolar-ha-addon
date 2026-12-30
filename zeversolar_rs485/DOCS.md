@@ -8,27 +8,16 @@ Local RS485 monitoring for **Zeversolar** and **Eversolar** solar inverters (suc
 | --- | --- | --- |
 | `eth2ser_host` | *(required)* | IP/hostname of your RS485-to-TCP converter |
 | `eth2ser_port` | `4000` | Raw TCP port of the converter |
-| `socket_timeout` | `10` | Socket connect/read timeout in seconds |
 | `poll_interval` | `10` | Seconds between normal inverter polls |
-| `discovery_interval` | `600` | Seconds between RS485 bus discovery scans |
-| `fail_limit` | `3` | Consecutive failed polls before marking the inverter offline |
-| `max_inverters` | `4` | Maximum inverters to discover starting at address `0x10` |
 | `max_power_w` | `3500` | Spec max AC output power in Watts (`0` disables power clamping) |
-| `max_ac_voltage_v` | `300` | Maximum plausible AC grid voltage (V) |
-| `max_dc_voltage_v` | `650` | Maximum plausible DC PV string voltage (V) |
-| `max_temperature_c` | `100` | Maximum plausible inverter temperature (°C) |
-| `frequency_min_hz` | `45.0` | Minimum plausible AC grid frequency (Hz) |
-| `frequency_max_hz` | `65.0` | Maximum plausible AC grid frequency (Hz) |
-| `inverter_manufacturer` | `Zeversolar` | Manufacturer shown in Home Assistant device info |
-| `inverter_model` | `TL-3000` | Model shown in Home Assistant device info |
-| `mqtt_topic_prefix` | `eversolar-monitor` | Base MQTT topic (matches legacy `eversolar-monitor` setup) |
-| `ha_discovery` | `true` | Publish Home Assistant MQTT Auto-Discovery configs |
+| `sensors` | all except `impedance` | List of sensor keys to publish to MQTT (`pac`, `e_today`, `e_total`, `temp`, `pv_total_uptime`, `op_mode`, `vac`, `iac`, `frequency`, `vpv`, `ipv`, `impedance`) |
 | `mqtt_host` | *(empty)* | Manual MQTT broker host (leave empty to auto-use Mosquitto add-on) |
 | `mqtt_port` | `1883` | Manual MQTT broker port |
 | `mqtt_user` | *(empty)* | Manual MQTT username |
 | `mqtt_password` | *(empty)* | Manual MQTT password |
-| `mqtt_tls` | `false` | Enable TLS for the MQTT connection |
 | `log_level` | `info` | One of `debug`, `info`, `warning`, `error` |
+
+Advanced defaults (`socket_timeout: 10`, `discovery_interval: 600`, `fail_limit: 3`, `max_inverters: 4`, `mqtt_topic_prefix: eversolar-monitor`, `ha_discovery: true`, `mqtt_tls: false`, inverter metadata, and plausibility bounds) are still honored if explicitly provided in `options.json`.
 
 ## Sensors & Availability
 

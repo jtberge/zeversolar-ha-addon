@@ -115,6 +115,12 @@ SENSORS: tuple[SensorSpec, ...] = (
 )
 
 
+ALL_SENSOR_KEYS: tuple[str, ...] = tuple(spec.key for spec in SENSORS)
+DEFAULT_ENABLED_SENSORS: tuple[str, ...] = tuple(
+    spec.key for spec in SENSORS if spec.key != "impedance"
+)
+
+
 def discovery_topic(serial: str, key: str) -> str:
     return f"homeassistant/sensor/{serial}/{key}/config"
 

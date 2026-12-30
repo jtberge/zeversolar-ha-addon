@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import logging
 import os
 from pathlib import Path
+
+from .sensors import ALL_SENSOR_KEYS, DEFAULT_ENABLED_SENSORS
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,7 @@ class AppConfig:
     mqtt: MqttConfig
     log_level: str
     state_path: Path
+    enabled_sensors: tuple[str, ...] = DEFAULT_ENABLED_SENSORS
 
 
 def load_config(options_path: str | Path, state_path: str | Path = "/data/state.json") -> AppConfig:
@@ -88,6 +94,21 @@ def load_config(options_path: str | Path, state_path: str | Path = "/data/state.
     if not eth2ser_host:
         raise ValueError("eth2ser_host must be configured (IP or hostname of your RS485-to-TCP converter).")
 
+    raw_sensors = raw.get("sensors")
+    if raw_sensors is None:
+        enabled_sensors = DEFAULT_ENABLED_SENSORS
+    else:
+        valid_keys = set(ALL_SENSOR_KEYS)
+        chosen: list[str] = []
+        for item in raw_sensors:
+            key = str(item).strip()
+            if key not in valid_keys:
+                LOGGER.warning("Ignoring unknown sensor key in options: %r", key)
+                continue
+            if key not in chosen:
+                chosen.append(key)
+        enabled_sensors = tuple(chosen)
+
     return AppConfig(
         eth2ser_host=eth2ser_host,
         eth2ser_port=int(raw.get("eth2ser_port", 4000)),
@@ -102,4 +123,5 @@ def load_config(options_path: str | Path, state_path: str | Path = "/data/state.
         mqtt=mqtt_cfg,
         log_level=str(raw.get("log_level") or "info").lower(),
         state_path=Path(state_path),
+        enabled_sensors=enabled_sensors,
     )

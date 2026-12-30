@@ -35,6 +35,7 @@ class Monitor:
             cfg.mqtt,
             manufacturer=cfg.inverter_manufacturer,
             model=cfg.inverter_model,
+            enabled_sensors=cfg.enabled_sensors,
             on_reconnect=self._on_mqtt_reconnect,
         )
         self._stop_event = threading.Event()
