@@ -50,14 +50,17 @@ class TcpTransport(Transport):
         timeout: float = 10.0,
         response_wait_s: float = 3.0,
         settle_after_connect_s: float = 1.0,
+        inter_frame_delay_s: float = 0.5,
     ) -> None:
         self.host = host
         self.port = port
         self.timeout = timeout
         self.response_wait_s = response_wait_s
         self.settle_after_connect_s = settle_after_connect_s
+        self.inter_frame_delay_s = inter_frame_delay_s
         self._sock: socket.socket | None = None
         self._parser = FrameParser()
+        self._last_rx_time: float = 0.0
 
     @property
     def is_connected(self) -> bool:
@@ -128,6 +131,9 @@ class TcpTransport(Transport):
                 self.close()
                 return None
 
+            self._last_rx_time = time.monotonic()
+            LOGGER.debug("RX raw (%d bytes): %s", len(chunk), chunk.hex(" "))
+
             for frame in self._parser.feed(chunk):
                 if frame.ctrl == expected_ctrl and frame.func in expected_funcs:
                     return frame
@@ -149,6 +155,13 @@ class TcpTransport(Transport):
     ) -> bytes | bool | None:
         if self._sock is None:
             return None
+
+        # Give half-duplex RS485 transceivers/converters time to turn around
+        # after the last received byte before transmitting the next request.
+        if self.inter_frame_delay_s > 0 and self._last_rx_time > 0:
+            elapsed = time.monotonic() - self._last_rx_time
+            if elapsed < self.inter_frame_delay_s:
+                time.sleep(self.inter_frame_delay_s - elapsed)
 
         self._drain_stale()
         if self._sock is None:

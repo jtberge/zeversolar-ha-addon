@@ -28,6 +28,8 @@ def re_register_all(client: Transport, repeats: int = 8, delay_s: float = 0.5) -
     ctrl, func = CTRL_FUNC_CODES["REGISTER"]["RE_REGISTER"]
     for _ in range(repeats):
         client.send_request(0x00, ctrl, func, expect_response=False)
+        if not client.is_connected:
+            break
         if delay_s > 0:
             time.sleep(delay_s)
 
