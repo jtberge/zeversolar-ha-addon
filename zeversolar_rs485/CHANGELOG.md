@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Added 500 ms RS485 half-duplex turnaround delay between received bytes and the next outgoing request (`inter_frame_delay_s`).
+- Added debug logging for raw received chunks (`RX raw`) to make checksum/framing issues visible.
+- Stopped `re_register_all` early when the TCP transport disconnects mid-broadcast.
+
 ## 1.0.0
 
 - Initial Home Assistant OS Add-on release replacing the standalone Raspberry Pi `eversolar` daemon.

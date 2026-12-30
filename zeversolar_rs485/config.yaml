@@ -1,6 +1,6 @@
 name: "Zeversolar RS485 Monitor"
 description: "Local RS485 monitoring for Zeversolar/Eversolar solar inverters over RS485-to-TCP with Home Assistant MQTT Discovery."
-version: "1.0.0"
+version: "1.0.1"
 slug: "zeversolar_rs485"
 url: "https://github.com/jtberge/zeversolar-ha-addon"
 init: false
